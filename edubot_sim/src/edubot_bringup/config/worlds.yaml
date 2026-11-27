@@ -1,0 +1,47 @@
+# ==================================================================
+#  EduBot environment registry
+#  Switch environment with:   world:=<name>      e.g.  world:=simple_room
+#
+#  world        : file in edubot_description/worlds/
+#  spawn        : where the robot is placed in Gazebo (world frame)
+#  map          : Nav2 map (.yaml) in edubot_controller/maps/  ("" = none yet)
+#  initial_pose : robot pose at spawn, expressed in that MAP's frame
+#                 (used to auto-initialise AMCL in nav2.launch.py)
+#
+#  Maps made with mapping.launch.py have their origin where the robot
+#  started, so for those maps initial_pose is 0,0,0 when you spawn at
+#  the same spawn pose you mapped from.
+# ==================================================================
+
+default: simple_room
+
+worlds:
+  simple_room:            # Plain room with a partition wall and a few obstacles (lightweight)
+    world: simple_room.world
+    spawn:        {x: -1.0, y: 0.0, z: 0.05, yaw: 0.0}
+    map: simple_room.yaml          # generated from the world geometry (map frame == world frame)
+    initial_pose: {x: -1.0, y: 0.0, yaw: 0.0}
+
+  hall1demo:              # Warehouse hall (AWS RoboMaker models)
+    world: hall1demo.world
+    spawn:        {x: 1.8, y: 7.0, z: 0.05, yaw: -1.57}
+    map: hall1demo.yaml
+    initial_pose: {x: 0.0, y: 0.0, yaw: 0.0}
+
+  small_warehouse:        # AWS RoboMaker small warehouse
+    world: small_warehouse.world
+    spawn:        {x: 0.0, y: 0.0, z: 0.05, yaw: 0.0}
+    map: ""                        # map it with mapping.launch.py, then fill this in
+    initial_pose: {x: 0.0, y: 0.0, yaw: 0.0}
+
+  small_house:            # AWS RoboMaker small house
+    world: small_house.world
+    spawn:        {x: 0.0, y: 0.0, z: 0.05, yaw: 0.0}
+    map: ""
+    initial_pose: {x: 0.0, y: 0.0, yaw: 0.0}
+
+  empty:                  # Empty ground plane
+    world: empty.world
+    spawn:        {x: 0.0, y: 0.0, z: 0.05, yaw: 0.0}
+    map: ""
+    initial_pose: {x: 0.0, y: 0.0, yaw: 0.0}

@@ -1,0 +1,31 @@
+<root main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <RecoveryNode number_of_retries="4" name="NavigateWithDetours">
+      <PipelineSequence name="ValidateWhileDriving">
+        <RateController hz="2.0">
+          <Fallback name="KeepValidRouteOrReplan">
+            <Sequence>
+              <Inverter><GlobalUpdatedGoal/></Inverter>
+              <IsPathValid path="{path}" server_timeout="250"/>
+            </Sequence>
+            <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+          </Fallback>
+        </RateController>
+        <FollowPath path="{path}" controller_id="FollowPath"/>
+      </PipelineSequence>
+      <ReactiveFallback>
+        <GoalUpdated/>
+        <Sequence name="RecoverAndRefreshRoute">
+          <RoundRobin>
+            <Wait wait_duration="2"/>
+            <BackUp backup_dist="0.15" backup_speed="0.05"/>
+          </RoundRobin>
+          <!-- Retry the primary branch even if the passage is still blocked. -->
+          <ForceSuccess>
+            <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+          </ForceSuccess>
+        </Sequence>
+      </ReactiveFallback>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>

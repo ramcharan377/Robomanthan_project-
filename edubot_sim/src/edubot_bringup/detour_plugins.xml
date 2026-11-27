@@ -1,0 +1,5 @@
+<library path="edubot_detour_layer">
+  <class name="edubot/DetourObstacleLayer" type="edubot::DetourObstacleLayer" base_class_type="nav2_costmap_2d::Layer">
+    <description>Nav2 obstacle layer with global planning clearance around newly observed obstacles.</description>
+  </class>
+</library>

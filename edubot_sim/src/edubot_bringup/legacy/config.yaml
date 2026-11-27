@@ -1,0 +1,22 @@
+# ============================================================
+# Edubot Sim — Workspace Configuration
+# Edit this file to match your setup before running.
+# This file lives at the workspace root (outside src/) so it
+# is never overwritten by a colcon build.
+# ============================================================
+
+# Slam-toolbox localization map
+# File stem only — no extension, no path.
+# Must match a .data/.posegraph pair inside edubot_controller/maps/
+# Available maps: hall1demo_serial, small_warehouse_serial, hall1custom
+map_name: hall1demo_serial
+
+# Gazebo world to load
+# Filename with extension, must exist in edubot_description/worlds/
+# Available worlds: hall1demo.world, small_warehouse.world, empty.world
+world_file: hall1demo.world
+
+# Nav2 AMCL map (used by localization_launch.py)
+# Full filename with extension, inside edubot_controller/maps/
+# Available: hall1demo.yaml, small_warehouse_savee.yaml, hall1custom.yaml
+nav2_map: hall1demo.yaml

@@ -1,0 +1,69 @@
+# EduBot central configuration. Read afresh on every launch; restart to apply.
+# World registry supplies matching map, spawn and AMCL pose when map is null.
+world: simple_room
+map: assignment_room.yaml                # e.g. simple_room.yaml or /absolute/path/map.yaml
+initial_pose: null        # optional MAP pose; Gazebo spawn derived automatically
+spawn_pose: null          # optional WORLD pose {x: -1.0, y: 0.0, yaw: 0.0}; do not set both
+map_from_world: {x: 1.0, y: 0.0, yaw: 0.0}    # registered alignment; custom maps require {x, y, yaw} transform
+navigation:
+  # Polygon in base_link coordinates, metres, ordered around the perimeter.
+  # This changes collision checking, NOT URDF geometry or the base_footprint TF.
+  footprint: [[0.50, 0.32], [0.50, -0.32], [-0.19, -0.32], [-0.19, 0.32]]
+  inflation_radius: 0.75
+  cost_scaling_factor: 2.5
+  obstacle_detection_range: 3.0  # Nav2 marking distance, not LiDAR hardware range
+  obstacle_clearing_range: null  # auto: detection + 0.5 m (capped at 12 m)
+  # Automatically cover the clearing range plus sensor offset.
+  local_costmap_size: null      # auto: covers clearing range and sensor offset
+
+# Applies to nav2.launch.py, including keyboard/joystick overrides in that mode.
+safety:
+  enabled: true
+  stop_on_inflation: false       # soft inflation; true enables strict cost threshold
+  stop_cost_threshold: 254     # lethal and unknown cells; set 1 with strict mode to forbid all inflation
+  slowdown_enabled: true
+  slowdown_distance: 0.20      # metres beyond the stop margin
+  safety_margin: 0.05          # metres around footprint
+  prediction_time: 1.0         # seconds of commanded motion to check
+  check_frequency: 30.0        # wall-clock Hz (target)
+  auto_resume: true            # otherwise restart to reset a collision latch
+  stop_on_stale_data: true
+  data_timeout: 1.0            # max ROS timestamp age AND wall reception age
+  command_timeout: 0.5
+  lidar_stop_enabled: true     # independent direct scan footprint check
+simulation:
+  ros_domain_id: 73           # isolated ROS graph; source utils/env.sh in every terminal
+  world_clock: true            # bridge /world/<SDF world name>/clock; false = /clock
+  startup_timeout: 120.0       # wall seconds to wait for valid clock and scan TF
+
+# Automatic missions: use autonomy.launch.py. nav2.launch.py stays manual.
+mission:
+  enabled: true
+  mode: random                    # manual | single_goal | waypoints | patrol | random
+  auto_start: false
+  # Coordinates in MAP frame (metres, radians). Defaults for simple_room ONLY.
+  destination: {x: 3.5, y: 2.0, yaw: 0.0}
+  waypoints:
+    - {x: -4.0, y: 3.5, yaw: 0.0}
+    - {x: 3.5, y: 1.5, yaw: 0.0}
+    - {x: 3.0, y: -3.5, yaw: 3.14}
+  loop: true                      # patrol always loops until stopped
+  return_to_home: true            # initial localized pose; finite missions only
+  wait_at_waypoint: 2.0            # wall seconds
+  random_navigation:
+    number_of_goals: 10           # number of destination slots (skips count)
+    minimum_goal_distance: 2.0    # metres from current pose
+    minimum_obstacle_clearance: 0.50  # extra lower bound on centre clearance
+    max_candidates: 80
+    seed: null                    # integer for repeatable sampling, null for random
+  recovery:
+    enabled: true
+    max_retries: 3                # additional attempts after first failure
+    retry_delay: 2.0
+    goal_timeout: 180.0           # wall seconds, per navigation attempt
+    skip_unreachable_goal: true
+  replanning:
+    enabled: true
+    frequency: 2.0                # Hz, request a new route to the active goal
+    planner: navfn                # lattice (5 cm maps) or navfn
+    global_detection_range: 5.0   # metres; autonomous global costmap only
